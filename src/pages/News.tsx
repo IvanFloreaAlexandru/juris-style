@@ -10,7 +10,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -23,7 +22,8 @@ import {
 import HeroSection from "@/components/HeroSection";
 import { motion } from "framer-motion";
 
-import officeImage from "@/assets/office-12.jpeg";
+// officeImage nu mai este necesar pentru Hero, dar îl poți păstra dacă îl folosești altundeva
+// import officeImage from "@/assets/office-12.jpeg";
 
 interface Article {
   id: number;
@@ -55,6 +55,10 @@ export default function News() {
   const [pagination, setPagination] = useState<PaginationInfo | null>(null);
   const itemsPerPage = 6;
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
+
   // URL-ul API-ului
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -80,7 +84,6 @@ export default function News() {
         setArticles(publishedArticles);
         setPagination(data.pagination);
       } else {
-        // Dacă API-ul nu returnează succes, resetăm articolele și paginarea
         setArticles([]);
         setPagination(null);
       }
@@ -171,8 +174,10 @@ export default function News() {
 
   return (
     <div className="min-h-screen bg-white font-sans">
+      {/* 1. HERO SECTION */}
       <HeroSection
-        backgroundImage={officeImage}
+        // Link direct către imaginea High-Res Wikimedia
+        backgroundImage="https://upload.wikimedia.org/wikipedia/commons/1/19/Flickr_-_USCapitol_-_Justice_and_History_Sculpture.jpg"
         category={language === "ro" ? "RESURSE JURIDICE" : "LEGAL RESOURCES"}
         categoryEn="LEGAL RESOURCES"
         title={language === "ro" ? "Noutăți și Articole" : "News and Articles"}
@@ -185,8 +190,27 @@ export default function News() {
         subtitleEn="Detailed analyses, legislative news, and current legal perspectives."
         language={language}
         align="center"
+        // Poziționare pentru a încadra sculptura
+        customStyle={{
+          backgroundPosition: "center -5%",
+        }}
       />
 
+      {/* Copyright Strip (Public Domain) */}
+      <div className="w-full bg-gray-50 text-[10px] text-gray-400 text-center py-1 border-b border-gray-100">
+        Hero Image:{" "}
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Flickr_-_USCapitol_-_Justice_and_History_Sculpture.jpg"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-gray-600"
+        >
+          USCapitol
+        </a>{" "}
+        (Public Domain) via Wikimedia Commons
+      </div>
+
+      {/* 2. ARTICLES GRID */}
       <section className="py-20 lg:py-24 bg-gray-50/50">
         <div className="container mx-auto px-4">
           {loading ? (
@@ -294,7 +318,6 @@ export default function News() {
           )}
 
           {/* --- PAGINARE --- */}
-          {/* MODIFICARE: Am adăugat condiția && articles.length > 0 */}
           {pagination && pagination.total_pages >= 1 && articles.length > 0 && (
             <div className="mt-16 flex justify-center animate-fade-in w-full">
               <Pagination>

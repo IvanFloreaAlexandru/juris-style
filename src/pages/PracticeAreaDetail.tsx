@@ -1,28 +1,17 @@
+import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Building2,
   Users,
-  Car,
   Handshake,
   UsersRound,
   FileText,
-  Flag,
-  Scale,
   Briefcase,
   Shield,
-  Landmark,
-  TrendingUp,
   FileCheck,
-  Gavel,
-  ShieldCheck,
-  Building,
-  Globe,
-  HelpCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import HeroSection from "@/components/HeroSection";
-import officeHeroImage from "@/assets/office-1.jpeg";
 
 interface PracticeAreaSection {
   icon: any;
@@ -46,10 +35,8 @@ const practiceAreas: Record<string, PracticeAreaData> = {
     id: "drept-civil",
     title: "Drept civil",
     titleEn: "Civil Law",
-    description:
-      "Avocații de la Frunză & Asociații se bucură de o reputație remarcabilă în domeniul dreptului civil, construită printr-o experiență vastă în gestionarea unor cauze complexe și prin rezultate consecvente în favoarea clienților.",
-    descriptionEn:
-      "The attorneys at Frunză & Asociații enjoy a strong reputation in civil law, built on extensive experience in handling complex cases and achieving consistent results for clients.",
+    description: "",
+    descriptionEn: "",
     sections: [
       {
         icon: Building2,
@@ -98,15 +85,12 @@ const practiceAreas: Record<string, PracticeAreaData> = {
       },
     ],
   },
-
   "drept-societar": {
     id: "drept-societar",
     title: "Drept societar",
     titleEn: "Corporate Law",
-    description:
-      "FRUNZĂ ȘI ASOCIAȚII acordă asistență și reprezentanță juridică în procedurile de înființare și înregistrare a societăților comerciale de orice tip, redactând actele constitutive, actele de modificare ale acestora, majorări/diminuări de capital social, cesiuni de părți sociale, fuziuni/divizări, dizolvare, lichidare și radiere.",
-    descriptionEn:
-      "FRUNZĂ ȘI ASOCIAȚII provides legal assistance and representation in company formation and registration procedures of any type, drafting founding documents, amendments, capital increases/decreases, share transfers, mergers/demergers, dissolution, liquidation and deregistration.",
+    description: "",
+    descriptionEn: "",
     sections: [
       {
         icon: Briefcase,
@@ -119,15 +103,12 @@ const practiceAreas: Record<string, PracticeAreaData> = {
       },
     ],
   },
-
   "fundatii-asociatii": {
     id: "fundatii-asociatii",
     title: "Fundații și asociații",
     titleEn: "Foundations and Associations",
-    description:
-      "Societatea FRUNZĂ ȘI ASOCIAȚII asigură asistență și reprezentare juridică în fața instanțelor/autorităților competente pentru înființarea și înregistrarea entităților non-profit.",
-    descriptionEn:
-      "FRUNZĂ ȘI ASOCIAȚII provides legal assistance and representation before competent courts/authorities for the establishment and registration of non-profit entities.",
+    description: "",
+    descriptionEn: "",
     sections: [
       {
         icon: Users,
@@ -140,15 +121,12 @@ const practiceAreas: Record<string, PracticeAreaData> = {
       },
     ],
   },
-
   "drept-munca": {
     id: "drept-munca",
     title: "Dreptul muncii",
     titleEn: "Labor Law",
-    description:
-      "FRUNZĂ ȘI ASOCIAȚII reprezintă clienții în litigii de muncă, asigurând reprezentare juridică atât angajaților, în vederea respectării drepturilor ce decurg din raporturi de subordonare, cât și angajatorilor care sunt nevoiți să procedeze la desființarea posturilor.",
-    descriptionEn:
-      "FRUNZĂ ȘI ASOCIAȚII represents clients in labor disputes, providing legal representation to both employees to ensure respect for rights arising from employment relationships, and employers required to eliminate positions.",
+    description: "",
+    descriptionEn: "",
     sections: [
       {
         icon: Briefcase,
@@ -170,17 +148,14 @@ const practiceAreas: Record<string, PracticeAreaData> = {
       },
     ],
   },
-
   "proceduri-speciale": {
     id: "proceduri-speciale",
     title:
       "Proceduri speciale. Ordonanța de plată. Procedura de evacuare. Ordonanța președințială",
     titleEn:
       "Special Procedures. Payment Order. Eviction Procedure. Presidential Ordinance",
-    description:
-      "FRUNZĂ ȘI ASOCIAȚII acordă asistență și reprezentare juridică în proceduri având ca obiect ordonanța președințială, ordonanța de plată, procedura de evacuare, punerea în posesie, predarea de bunuri.",
-    descriptionEn:
-      "FRUNZĂ ȘI ASOCIAȚII provides legal assistance and representation in proceedings concerning presidential ordinances, payment orders, eviction procedures, putting in possession, and handover of goods.",
+    description: "",
+    descriptionEn: "",
     sections: [
       {
         icon: FileCheck,
@@ -202,15 +177,12 @@ const practiceAreas: Record<string, PracticeAreaData> = {
       },
     ],
   },
-
   "drept-fiscal": {
     id: "drept-fiscal",
     title: "Drept fiscal",
     titleEn: "Tax Law",
-    description:
-      "Avocații FRUNZĂ ȘI ASOCIAȚII acordă consultanță, asistență și reprezentare juridică persoanelor fizice și juridice în legătură cu temeinicia deciziilor de impunere și eșalonarea datoriilor de natură fiscală.",
-    descriptionEn:
-      "FRUNZĂ ȘI ASOCIAȚII attorneys provide consulting, assistance and legal representation to individuals and legal entities regarding the validity of tax assessment decisions and tax debt installment plans.",
+    description: "",
+    descriptionEn: "",
     sections: [
       {
         icon: Briefcase,
@@ -232,15 +204,12 @@ const practiceAreas: Record<string, PracticeAreaData> = {
       },
     ],
   },
-
   "drept-penal": {
     id: "drept-penal",
     title: "Drept penal. Latura civilă a dreptului penal",
     titleEn: "Criminal Law. Civil Side of Criminal Law",
-    description:
-      "FRUNZĂ ȘI ASOCIAȚII acordă asistență și reprezentare juridică în legătură cu fapte incriminate de legea penală, inclusiv infracțiuni economice, în faza de urmărire penală și în fața instanțelor de judecată.",
-    descriptionEn:
-      "FRUNZĂ ȘI ASOCIAȚII provides legal assistance and representation regarding acts criminalized by criminal law, including economic crimes, during criminal investigation and before courts.",
+    description: "",
+    descriptionEn: "",
     sections: [
       {
         icon: Shield,
@@ -262,15 +231,12 @@ const practiceAreas: Record<string, PracticeAreaData> = {
       },
     ],
   },
-
   malpraxis: {
     id: "malpraxis",
     title: "Malpraxis",
     titleEn: "Malpractice",
-    description:
-      "FRUNZĂ ȘI ASOCIAȚII asigură asistență și reprezentare juridică în spețele care au ca obiect generarea de prejudicii din culpă/neglijență profesională în dauna pacienților/clienților.",
-    descriptionEn:
-      "FRUNZĂ ȘI ASOCIAȚII provides legal assistance and representation in cases involving damages caused by professional negligence/malpractice against patients/clients.",
+    description: "",
+    descriptionEn: "",
     sections: [
       {
         icon: Shield,
@@ -285,25 +251,15 @@ const practiceAreas: Record<string, PracticeAreaData> = {
   },
 };
 
-// Nu am inclus importurile aici, deoarece nu făceau parte din
-// funcția pe care ai trimis-o, dar asigură-te că le ai în fișier:
-// import { useParams, useNavigate } from "react-router-dom";
-// import { useLanguage } from "@/contexts/LanguageContext";
-// import { Button } from "@/components/ui/button";
-// etc.
-
-// Asigură-te că ai toate importurile necesare aici
-// import { useParams, useNavigate } from "react-router-dom";
-// import { useLanguage } from "@/contexts/LanguageContext";
-// import { Button } from "@/components/ui/button";
-// etc.
-
 export default function PracticeAreaDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
-  // Mapping URL slug -> cheia internă
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
+
   const slugs: Record<string, string> = {
     // English slugs
     insolvency: "insolventa",
@@ -322,7 +278,7 @@ export default function PracticeAreaDetail() {
     "human-rights": "drepturile-omului-cedo",
     "criminal-law": "drept-penal",
     "public-procurement": "achizitii-publice",
-    // Romanian slugs (direct mapping)
+    // Romanian slugs
     "drept-civil": "drept-civil",
     "drept-comercial": "drept-comercial",
     litigii: "litigii",
@@ -336,9 +292,9 @@ export default function PracticeAreaDetail() {
 
   if (!practiceArea) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-serif mb-4">
+      <div className="min-h-[60vh] flex items-center justify-center pt-32 bg-white">
+        <div className="text-center px-4">
+          <h1 className="text-2xl font-serif mb-4 text-gray-800">
             {t("Domeniu de practică negăsit", "Practice area not found")}
           </h1>
           <Button onClick={() => navigate("/despre")}>
@@ -350,59 +306,53 @@ export default function PracticeAreaDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <HeroSection
-        backgroundImage={officeHeroImage}
-        category={t("DOMENII DE PRACTICĂ", "PRACTICE AREAS")}
-        categoryEn="PRACTICE AREAS"
-        title={t(practiceArea.title, practiceArea.titleEn)}
-        titleEn={practiceArea.titleEn}
-        language={language}
-        align="center"
-      />
+    <div className="flex flex-col min-h-[80vh] bg-white">
+      <div className="flex-grow pt-28 pb-16">
+        <div className="container mx-auto px-6 max-w-5xl">
+          {/* Header Titlu */}
+          <div className="mb-10 border-b border-gray-100 pb-5">
+            <h1 className="text-3xl md:text-4xl font-serif font-bold text-gray-900 leading-tight">
+              {t(practiceArea.title, practiceArea.titleEn)}
+            </h1>
+          </div>
 
-      {/* Content Section */}
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <div className="grid lg:grid-cols-2 gap-12 mb-16">
-            <div>
-              <p className="text-gray-700 leading-relaxed text-lg">
+          {/* Descriere Introductiva */}
+          {practiceArea.description && (
+            <div className="mb-12">
+              <p className="text-lg text-gray-700 leading-relaxed text-justify">
                 {t(practiceArea.description, practiceArea.descriptionEn)}
               </p>
             </div>
-            <div>
-              <p className="text-gray-700 leading-relaxed text-lg">
-                {t(
-                  "Frunză & Asociații oferă servicii complete de consultanță juridică și asistență în reprezentarea clienților, atât pentru companii românești și internaționale active în diverse sectoare economice, cât și pentru persoane fizice.",
-                  "Frunză & Asociații offers consulting services and provides legal assistance and representation to both national or multinational companies active in various economic sectors, as well as individuals."
-                )}
-              </p>
-            </div>
-          </div>
+          )}
 
-          {/* Sections */}
-          <div className="columns-1 md:columns-2 md:gap-x-12 space-y-12">
+          {/* Layout Masonry (tip coloane ziar) */}
+          <div className="columns-1 md:columns-2 gap-x-12 lg:gap-x-16">
             {practiceArea.sections.map((section, idx) => (
-              <div key={idx} className="flex gap-6 break-inside-avoid">
-                <div className="flex-shrink-0">
-                  <div className="w-12 h-12 rounded-full border-2 border-red-600 flex items-center justify-center">
-                    <section.icon className="h-6 w-6 text-red-600" />
+              <div key={idx} className="break-inside-avoid mb-8">
+                <div className="flex gap-4">
+                  {/* Iconita */}
+                  <div className="flex-shrink-0 mt-1">
+                    <div className="w-10 h-10 rounded-full bg-red-50 border border-red-100 flex items-center justify-center text-red-700">
+                      <section.icon className="h-5 w-5" />
+                    </div>
                   </div>
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-900 mb-3">
-                    {t(section.title, section.titleEn)}
-                  </h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    {t(section.content, section.contentEn)}
-                  </p>
+
+                  {/* Textul */}
+                  <div className="flex-1">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 leading-tight">
+                      {t(section.title, section.titleEn)}
+                    </h3>
+
+                    <p className="text-gray-600 text-base leading-relaxed text-justify">
+                      {t(section.content, section.contentEn)}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

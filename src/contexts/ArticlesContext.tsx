@@ -55,9 +55,12 @@ const ArticlesContext = createContext<ArticlesContextType | undefined>(
   undefined
 );
 
-export const ArticlesProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+// Interfața pentru Props
+interface ArticlesProviderProps {
+  children: React.ReactNode;
+}
+
+export const ArticlesProvider = ({ children }: ArticlesProviderProps) => {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({
@@ -79,15 +82,32 @@ export const ArticlesProvider: React.FC<{ children: React.ReactNode }> = ({
   }) => {
     setLoading(true);
     try {
+      // 1. Apelăm API-ul
       const response = await getArticlesAPI(
         filters?.page || 1,
-        filters?.limit || 6,
+        filters?.limit || 100, // Mărim limita pentru a vedea tot în admin dacă nu e paginare
         filters?.search
       );
 
-      let filteredArticles = response.data || [];
+      console.log("📢 Răspuns API Articole:", response); // <--- VERIFICĂ CONSOLA BROWSERULUI
 
-      // Apply additional filters
+      // 2. Extragem datele corect (FIX: suportă ambele formate)
+      let rawData: Article[] = [];
+
+      if (Array.isArray(response)) {
+        // Cazul 1: API-ul returnează direct array-ul
+        rawData = response;
+      } else if (response && Array.isArray(response.data)) {
+        // Cazul 2: API-ul returnează { data: [...] }
+        rawData = response.data;
+      } else {
+        console.warn("Format răspuns necunoscut:", response);
+        rawData = [];
+      }
+
+      let filteredArticles = rawData;
+
+      // 3. Aplicăm filtre locale suplimentare (doar dacă e nevoie)
       if (filters?.status && filters.status !== "all") {
         filteredArticles = filteredArticles.filter(
           (article: any) => article.status === filters.status
@@ -106,12 +126,20 @@ export const ArticlesProvider: React.FC<{ children: React.ReactNode }> = ({
         );
       }
 
+      // 4. Setăm starea
       setArticles(filteredArticles);
-      if (response.pagination) {
+
+      // 5. Gestionăm paginarea (dacă există în răspuns)
+      if (!Array.isArray(response) && response.pagination) {
         setPagination(response.pagination);
       }
     } catch (error) {
-      console.error("Error fetching articles:", error);
+      console.error("❌ Eroare la încărcarea articolelor:", error);
+      toast({
+        title: "Eroare conexiune",
+        description: "Nu s-au putut încărca articolele. Verifică consola.",
+        variant: "destructive",
+      });
       setArticles([]);
     } finally {
       setLoading(false);
@@ -126,7 +154,6 @@ export const ArticlesProvider: React.FC<{ children: React.ReactNode }> = ({
     article: Omit<Article, "id" | "createdAt" | "updatedAt">
   ): Promise<Article> => {
     try {
-      // Prepare data for backend
       const articleData = {
         title: article.title,
         slug: article.slug,
@@ -135,13 +162,11 @@ export const ArticlesProvider: React.FC<{ children: React.ReactNode }> = ({
         excerpt: article.excerpt || "",
         coverImage: article.coverImage || "",
         content: article.content,
-        status: article.status || "published",
+        status: article.status || "Published",
       };
 
-      // Call backend API
       const response = await createArticleAPI(articleData);
 
-      // Create article object for local state
       const newArticle: Article = {
         ...article,
         id: response.article?.id?.toString() || Date.now().toString(),
@@ -149,7 +174,6 @@ export const ArticlesProvider: React.FC<{ children: React.ReactNode }> = ({
         updatedAt: new Date().toISOString(),
       };
 
-      // Refresh articles list
       await fetchArticles();
 
       toast({
@@ -162,10 +186,7 @@ export const ArticlesProvider: React.FC<{ children: React.ReactNode }> = ({
       console.error("Error creating article:", error);
       toast({
         title: "Eroare",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Nu s-a putut crea articolul",
+        description: "Nu s-a putut crea articolul",
         variant: "destructive",
       });
       throw error;
@@ -175,13 +196,10 @@ export const ArticlesProvider: React.FC<{ children: React.ReactNode }> = ({
   const updateArticle = async (id: string, updates: Partial<Article>) => {
     try {
       await updateArticleAPI(parseInt(id), updates);
-
-      // Refresh articles list
       await fetchArticles();
-
       toast({
         title: "Articol actualizat",
-        description: "Articolul a fost actualizat cu succes",
+        description: "Modificările au fost salvate.",
       });
     } catch (error) {
       console.error("Error updating article:", error);
@@ -197,13 +215,10 @@ export const ArticlesProvider: React.FC<{ children: React.ReactNode }> = ({
   const deleteArticle = async (id: string) => {
     try {
       await deleteArticleAPI(parseInt(id));
-
-      // Refresh articles list
       await fetchArticles();
-
       toast({
         title: "Articol șters",
-        description: "Articolul a fost șters cu succes",
+        description: "Articolul a fost șters definitiv.",
       });
     } catch (error) {
       console.error("Error deleting article:", error);

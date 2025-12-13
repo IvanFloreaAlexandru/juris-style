@@ -1,17 +1,20 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { motion } from "framer-motion";
 
+// Definim interfața pentru props (dacă folosești TypeScript)
 interface HeroSectionProps {
   backgroundImage: string;
   category: string;
   categoryEn: string;
   title: string;
-  titleEn: string;
+  titleEn?: string;
   subtitle: string;
-  subtitleEn: string;
-  language: "ro" | "en";
+  subtitleEn?: string;
+  language: string;
   align?: "left" | "center";
   height?: string;
+  // PROP NOU: Permite stiluri custom (ex: poziționare imagine)
+  customStyle?: React.CSSProperties;
 }
 
 const HeroSection = ({
@@ -24,8 +27,9 @@ const HeroSection = ({
   subtitleEn,
   language,
   align = "left",
-  // Am mărit puțin min-h la 400px pentru a lăsa textul să respire pe mobil
   height = "h-[40vh] min-h-[400px]",
+  // Setăm un obiect gol ca default pentru a nu avea erori dacă lipsește
+  customStyle = {},
 }: HeroSectionProps) => {
   const { t } = useLanguage();
 
@@ -39,8 +43,13 @@ const HeroSection = ({
     <section className={`relative w-full ${height} overflow-hidden font-sans`}>
       {/* Imaginea de fundal */}
       <div
+        // Notă: "bg-center" este clasa default din Tailwind.
+        // Stilurile inline din 'style={{...}}' au prioritate și vor suprascrie clasa.
         className="absolute inset-0 bg-cover bg-center bg-no-repeat transform scale-105"
-        style={{ backgroundImage: `url(${backgroundImage})` }}
+        style={{
+          backgroundImage: `url(${backgroundImage})`,
+          ...customStyle, // <--- AICI SE PRODUCE MAGICIA: Aplicăm stilurile primite
+        }}
       />
 
       {/* Overlay-uri */}
@@ -48,8 +57,6 @@ const HeroSection = ({
       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
 
       {/* Container Principal */}
-      {/* MODIFICARE AICI: Am adăugat 'pt-16 md:pt-20' */}
-      {/* Asta împinge conținutul în jos cu înălțimea meniului, centrându-l vizual corect */}
       <div className="container relative z-10 h-full mx-auto px-4 flex flex-col justify-center pt-16 md:pt-20">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -72,12 +79,12 @@ const HeroSection = ({
 
           {/* Titlu Principal */}
           <h1 className="text-white font-serif font-bold text-3xl md:text-4xl lg:text-5xl mb-4 leading-tight drop-shadow-lg">
-            {language === "ro" ? title : titleEn}
+            {language === "ro" ? title : titleEn || title}
           </h1>
 
           {/* Subtitlu */}
           <p className="text-gray-200 text-base md:text-lg font-light max-w-2xl leading-relaxed drop-shadow-md">
-            {language === "ro" ? subtitle : subtitleEn}
+            {language === "ro" ? subtitle : subtitleEn || subtitle}
           </p>
         </motion.div>
       </div>

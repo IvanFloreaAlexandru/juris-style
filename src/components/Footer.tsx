@@ -22,11 +22,11 @@ export const Footer = () => {
       <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-black/10 to-transparent pointer-events-none" />
       <div className="absolute -top-24 -right-24 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="container relative mx-auto px-4 py-12 lg:py-16 z-10">
+      <div className="container relative mx-auto px-4 py-4 lg:py-6 z-10">
         {/* GRID CU 3 COLOANE - Balans perfect */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16 items-start">
           {/* COLOANA 1: BRANDING */}
-          <div className="space-y-6">
+          <div className="space-y-6 self-center">
             <Link to="/" className="inline-block group">
               <div className="flex items-center space-x-3">
                 {/* Logo complet alb */}
@@ -39,22 +39,12 @@ export const Footer = () => {
                   <span className="font-serif text-xl font-bold tracking-wide text-white leading-none">
                     Frunză & Asociații
                   </span>
-                  <span className="text-[0.65rem] uppercase tracking-[0.3em] text-white/70 mt-1">
-                    Law Firm
-                  </span>
                 </div>
               </div>
             </Link>
 
-            <p className="text-white/80 text-sm leading-relaxed max-w-sm">
-              {t(
-                "Partenerul dumneavoastră juridic de încredere. Oferim consultanță și reprezentare la cele mai înalte standarde de profesionalism.",
-                "Your trusted legal partner. We provide consultancy and representation at the highest standards of professionalism."
-              )}
-            </p>
-
             {/* Social Icons - Stil minimalist */}
-            <div className="flex gap-4 pt-2">
+            {/* <div className="flex gap-4 pt-2">
               {[
                 { Icon: Linkedin, href: "#" },
                 { Icon: Facebook, href: "#" },
@@ -67,13 +57,11 @@ export const Footer = () => {
                   rel="noopener noreferrer"
                   className="group/icon relative flex items-center justify-center w-10 h-10"
                 >
-                  {/* Cerc fundal care apare la hover */}
                   <div className="absolute inset-0 bg-white rounded-full scale-0 group-hover/icon:scale-100 transition-transform duration-300" />
-                  {/* Iconita care își schimbă culoarea */}
                   <Icon className="relative z-10 h-5 w-5 text-white group-hover/icon:text-primary transition-colors duration-300" />
                 </a>
               ))}
-            </div>
+            </div> */}
           </div>
 
           {/* COLOANA 2: MENIU RAPID */}
@@ -84,7 +72,6 @@ export const Footer = () => {
             <ul className="space-y-3">
               {[
                 { path: "/despre", label: t("Despre noi", "About Us") },
-                { path: "/avocati", label: t("Echipa noastră", "Our Team") },
                 {
                   path: "/domenii-de-practica",
                   label: t("Domenii de practică", "Practice Areas"),
@@ -118,7 +105,7 @@ export const Footer = () => {
                   <MapPin className="h-5 w-5 text-white" />
                 </div>
                 <span className="text-sm text-white/90 leading-relaxed">
-                  Pictor Barbu Iscovescu 40,
+                  Strada Pictor Barbu Iscovescu Nr. 40,
                   <br />
                   Et. 1, Ap. 2, Sector 1,
                   <br />
@@ -141,10 +128,10 @@ export const Footer = () => {
                   <Mail className="h-5 w-5 text-white" />
                 </div>
                 <a
-                  href="mailto:office@frunza-asociatii.ro"
+                  href="mailto:contact@frunza-asociatii.ro"
                   className="text-sm font-medium text-white/90 hover:text-white transition-colors"
                 >
-                  office@frunza-asociatii.ro
+                  contact@frunza-asociatii.ro
                 </a>
               </li>
             </ul>

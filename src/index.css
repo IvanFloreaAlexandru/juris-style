@@ -19,9 +19,8 @@ All colors MUST be HSL.
     --popover-foreground: 220 20% 20%;
 
     /* Navy Blue Primary Color */
-    --primary: 0 57% 39%;
-    --primary-foreground: 0 0% 100%;
-
+    --primary: 339 80% 30%;
+    --primary-foreground: 0 0% 100%; /* Textul rămâne alb */
     /* Light Gray Secondary */
     --secondary: 220 15% 96%;
     --secondary-foreground: 220 20% 20%;
@@ -62,7 +61,7 @@ All colors MUST be HSL.
     --popover: 220 30% 12%;
     --popover-foreground: 0 0% 98%;
 
-    --primary: 220 70% 35%;
+    --primary: 339, 54%, 38%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 220 20% 20%;

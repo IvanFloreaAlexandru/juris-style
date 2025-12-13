@@ -16,7 +16,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -97,8 +96,6 @@ export const Navbar = () => {
     setIsOpen(false);
   };
 
-  // --- DEFINIRE VARIANTS (Aici era posibila eroare, trebuie să fie în interiorul componentei sau constantă externă) ---
-
   const menuVariants = {
     initial: {
       height: 0,
@@ -110,7 +107,7 @@ export const Navbar = () => {
       transition: {
         duration: 0.3,
         ease: "easeOut",
-        when: "beforeChildren", // Animăm containerul înainte să apară link-urile
+        when: "beforeChildren",
         staggerChildren: 0.05,
       },
     },
@@ -120,7 +117,7 @@ export const Navbar = () => {
       transition: {
         duration: 0.2,
         ease: "easeIn",
-        when: "afterChildren", // Ascundem link-urile înainte să închidem containerul
+        when: "afterChildren",
       },
     },
   };
@@ -130,6 +127,12 @@ export const Navbar = () => {
     animate: { opacity: 1, x: 0 },
     exit: { opacity: 0, x: -10 },
   };
+
+  // --- FIX ---
+  // Folosim `!` (ex: hover:!bg-primary/90) pentru a suprascrie stilurile default ale componentei Button
+  // care probabil setează fundalul pe alb/gri la hover.
+  const loginButtonClass =
+    "bg-primary text-white hover:!bg-primary/80 hover:!text-white shadow-md transition-colors";
 
   return (
     <header className="fixed top-0 w-full z-50 font-sans bg-white">
@@ -148,11 +151,11 @@ export const Navbar = () => {
               <Phone className="h-3.5 w-3.5" /> <span>+40 723 360 063</span>
             </a>
             <a
-              href="mailto:office@frunza-asociatii.ro"
+              href="mailto:contact@frunza-asociatii.ro"
               className="flex items-center gap-2 hover:text-gray-200 transition-colors"
             >
               <Mail className="h-3.5 w-3.5" />{" "}
-              <span>office@frunza-asociatii.ro</span>
+              <span>contact@frunza-asociatii.ro</span>
             </a>
           </div>
           <div>București, Sector 1</div>
@@ -160,7 +163,6 @@ export const Navbar = () => {
       </div>
 
       {/* 2. MAIN NAVBAR */}
-      {/* Adăugăm 'relative' aici pentru ca meniul mobil (absolute) să se poziționeze față de acest container */}
       <nav
         className={`relative transition-all duration-300 border-b ${
           scrolled
@@ -185,15 +187,6 @@ export const Navbar = () => {
               <div className="flex flex-col">
                 <span className="font-serif font-bold text-xl text-gray-900 leading-none">
                   Frunză & Asociații
-                </span>
-                <span
-                  className={`text-[0.65rem] uppercase tracking-[0.2em] text-gray-500 transition-all duration-300 ${
-                    scrolled || isOpen
-                      ? "h-0 opacity-0"
-                      : "h-auto opacity-100 mt-1"
-                  }`}
-                >
-                  Law Firm
                 </span>
               </div>
             </Link>
@@ -227,7 +220,7 @@ export const Navbar = () => {
 
             {/* ICONS & TOGGLE */}
             <div className="flex items-center space-x-2">
-              {/* Language (Desktop + Mobile Icon style) */}
+              {/* Language */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-primary px-2 py-1 outline-none">
@@ -281,10 +274,11 @@ export const Navbar = () => {
                 ) : (
                   <Link to="/login">
                     <Button
+                      asChild
                       size="sm"
-                      className="bg-primary hover:bg-primary/90 text-white"
+                      className="bg-primary text-white hover:bg-primary/80"
                     >
-                      Login
+                      <Link to="/login">Login</Link>
                     </Button>
                   </Link>
                 )}
@@ -305,7 +299,7 @@ export const Navbar = () => {
           </div>
         </div>
 
-        {/* 3. MOBILE MENU DROPDOWN (Inside Nav, Absolute Positioned) */}
+        {/* 3. MOBILE MENU DROPDOWN */}
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -365,7 +359,7 @@ export const Navbar = () => {
                         navigate("/login");
                         setIsOpen(false);
                       }}
-                      className="w-full bg-primary text-white shadow-md"
+                      className={`w-full ${loginButtonClass}`} // Folosim clasa corectată cu !important
                     >
                       Login
                     </Button>
@@ -377,7 +371,7 @@ export const Navbar = () => {
         </AnimatePresence>
       </nav>
 
-      {/* Overlay (Fundal întunecat) - Opțional */}
+      {/* Overlay */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -386,8 +380,6 @@ export const Navbar = () => {
             exit={{ opacity: 0 }}
             onClick={() => setIsOpen(false)}
             className="fixed inset-0 bg-black/40 z-30 lg:hidden"
-            // Top trebuie sa fie sub navbar, dar fiind fixed full screen e mai simplu sa il lasam full
-            // si sa il punem sub meniu prin z-index (z-30 vs z-40 la meniu)
             style={{ top: "100px" }}
           />
         )}

@@ -1,38 +1,35 @@
-import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { Navbar } from "@/components/Navbar";
+import { Button } from "@/components/ui/button";
+import { LogOut } from "lucide-react";
 
-export const AdminLayout: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+interface AdminLayoutProps {
+  children: React.ReactNode;
+}
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
+export const AdminLayout = ({ children }: AdminLayoutProps) => {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
-    <>
-      <Navbar />
-      <div className="min-h-screen bg-secondary/20 pt-20">
-        <div className="container mx-auto px-4 py-8 max-w-9xl">
-          {/* Header Section */}
-          <div className="mb-8">
-            <div className="bg-background rounded-lg shadow-sm border border-border p-6">
-              <h1 className="text-3xl font-bold text-foreground mb-2">
-                Panou de Administrare
-              </h1>
-              <p className="text-muted-foreground">
-                Gestionează conținutul site-ului și setările
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-gray-50">
+      {/* SOLUȚIA: `pt-28` (padding-top)
+         Acest padding împinge conținutul în jos cu aprox 112px, 
+         lăsând loc pentru Navbar-ul care este 'fixed'.
+      */}
+      <main className="container mx-auto px-4 pt-28 pb-12">
+        {/* Header simplu pentru Admin (Opțional, ca să ai buton de Logout) */}
 
-          {/* Main Content Area */}
-          <div className="bg-background rounded-lg shadow-sm border border-border p-6 min-h-[600px]">
-            <Outlet />
-          </div>
+        {/* Aici se va randa pagina AdminArticles */}
+        <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
+          {children}
         </div>
-      </div>
-    </>
+      </main>
+    </div>
   );
 };
