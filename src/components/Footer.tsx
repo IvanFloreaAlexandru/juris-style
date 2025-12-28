@@ -1,0 +1,128 @@
+import { Link } from "react-router-dom";
+import { Mail, Phone, MapPin, Clock } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+// OPTIMIZATION: Use WebP format if available, otherwise ensure PNG is compressed
+import logoImage from "../assets/logo.webp";
+
+export const Footer = () => {
+  const { t } = useLanguage();
+  const currentYear = new Date().getFullYear();
+
+  return (
+    <footer className="relative bg-primary text-white font-sans overflow-hidden">
+      {/* 1. DECORATIVE BACKGROUND */}
+      <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-black/10 to-transparent pointer-events-none" />
+      <div className="absolute -top-24 -right-24 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="container relative mx-auto px-4 py-4 lg:py-6 z-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16 items-start">
+          {/* COLUMN 1: BRANDING */}
+          <div className="space-y-6 self-center">
+            <Link to="/" className="inline-block group">
+              <div className="flex items-center space-x-3">
+                {/* OPTIMIZATION: Explicit width/height to prevent layout shift */}
+                <img
+                  src={logoImage}
+                  alt="Frunza & Asociatii"
+                  width="56"
+                  height="56"
+                  loading="lazy" // Lazy load footer logo
+                  className="h-14 w-auto brightness-0 invert opacity-100 transition-opacity group-hover:opacity-80"
+                />
+                <div className="flex flex-col">
+                  <span className="font-serif text-xl font-bold tracking-wide text-white leading-none">
+                    Frunză & Asociații
+                  </span>
+                </div>
+              </div>
+            </Link>
+          </div>
+
+          {/* COLUMN 2: NAVIGATION */}
+          <div className="md:pl-8 lg:pl-12">
+            <h4 className="font-serif text-lg font-semibold mb-6 text-white inline-block border-b-2 border-white/20 pb-1">
+              {t("Navigare", "Menu")}
+            </h4>
+            <ul className="space-y-3">
+              {[
+                { path: "/despre", label: t("Despre noi", "About Us") },
+                {
+                  path: "/domenii-de-practica",
+                  label: t("Domenii de practică", "Practice Areas"),
+                },
+                { path: "/noutati", label: t("Noutăți", "News") },
+                { path: "/contact", label: t("Contact", "Contact") },
+              ].map((link) => (
+                <li key={link.path}>
+                  <Link
+                    to={link.path}
+                    className="group flex items-center text-sm font-medium text-white/80 hover:text-white transition-colors duration-300"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-white/40 mr-3 group-hover:bg-white group-hover:scale-125 transition-all duration-300" />
+                    <span className="group-hover:translate-x-1 transition-transform duration-300">
+                      {link.label}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* COLUMN 3: CONTACT */}
+          <div>
+            <h4 className="font-serif text-lg font-semibold mb-6 text-white inline-block border-b-2 border-white/20 pb-1">
+              {t("Contact", "Contact Info")}
+            </h4>
+            <ul className="space-y-5">
+              <li className="flex items-start gap-4">
+                <div className="mt-1 p-2 rounded bg-white/10 shadow-sm">
+                  <MapPin className="h-5 w-5 text-white" />
+                </div>
+                <span className="text-sm text-white/90 leading-relaxed">
+                  Strada Pictor Barbu Iscovescu Nr. 40,
+                  <br />
+                  Et. 1, Ap. 2, Sector 1,
+                  <br />
+                  București, România
+                </span>
+              </li>
+              <li className="flex items-center gap-4">
+                <div className="p-2 rounded bg-white/10 shadow-sm">
+                  <Phone className="h-5 w-5 text-white" />
+                </div>
+                <a
+                  href="tel:+40723360063"
+                  className="text-sm font-medium text-white/90 hover:text-white transition-colors"
+                >
+                  +40 723 360 063
+                </a>
+              </li>
+              <li className="flex items-center gap-4">
+                <div className="p-2 rounded bg-white/10 shadow-sm">
+                  <Mail className="h-5 w-5 text-white" />
+                </div>
+                <a
+                  href="mailto:contact@frunza-asociatii.ro"
+                  className="text-sm font-medium text-white/90 hover:text-white transition-colors"
+                >
+                  contact@frunza-asociatii.ro
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 w-full" />
+
+      <div className="bg-black/10">
+        <div className="container mx-auto px-4 py-6 text-center">
+          <p className="text-xs text-white/60 font-medium tracking-wide">
+            © {currentYear} Frunză & Asociații.{" "}
+            {t("Toate drepturile rezervate.", "All rights reserved.")}
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+};
