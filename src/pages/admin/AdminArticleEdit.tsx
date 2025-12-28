@@ -25,21 +25,26 @@ export const AdminArticleEdit: React.FC = () => {
       if (!id) return;
       setLoading(true);
 
+      // Încercăm să găsim articolul în cache-ul contextului
       const cachedArticle = articles.find(
         (a) => a.id === Number(id) || a.id === id
       );
 
-      if (cachedArticle) {
+      // Dacă îl avem în cache și are conținut (body), îl folosim
+      // Verificăm 'content' pentru a ne asigura că nu e doar un rezumat din listă
+      if (cachedArticle && cachedArticle.content) {
         setArticleData(cachedArticle);
         setLoading(false);
         return;
       }
 
+      // Dacă nu, facem fetch de la API
       try {
         const response = await fetch(`${API_URL}/articles/${id}`);
         if (!response.ok) throw new Error("Articolul nu a putut fi găsit.");
 
         const data = await response.json();
+        // Backend-ul poate returna { article: {...} } sau direct {...}
         const fetchedArticle = data.article || data;
 
         const normalizedArticle: Article = {
@@ -65,12 +70,12 @@ export const AdminArticleEdit: React.FC = () => {
     fetchData();
   }, [id, articles, API_URL, navigate, toast]);
 
-  // 2. UPDATE CU TOKEN (FIX 401)
+  // 2. UPDATE CU TOKEN
   const handleUpdate = async (data: Partial<Article>) => {
     if (!id) return;
 
-    // Luăm token-ul din localStorage (salvat la login)
-    const token = localStorage.getItem("token");
+    // --- FIX: Folosim cheia corectă 'jwt_token' ---
+    const token = localStorage.getItem("jwt_token");
 
     if (!token) {
       toast({
@@ -87,7 +92,6 @@ export const AdminArticleEdit: React.FC = () => {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          // ADĂUGAT HEADER DE AUTORIZARE
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(data),
@@ -102,12 +106,28 @@ export const AdminArticleEdit: React.FC = () => {
         throw new Error("Eroare la actualizare");
       }
 
-      // Refresh lista articolelor în context
+      // Refresh lista articolelor în context pentru a reflecta schimbările
       if (fetchArticles) await fetchArticles();
-    } catch (error) {
+
+      // Mesaj de succes
+      toast({
+        title: "Succes",
+        description: "Articolul a fost actualizat cu succes.",
+        className: "bg-green-50 border-green-200",
+      });
+
+      // Navigare înapoi la listă
+      navigate("/admin/articles");
+    } catch (error: any) {
       console.error(error);
-      if (error.message.includes("401")) {
+      if (error.message.includes("401") || error.message.includes("Sesiune")) {
         navigate("/login");
+      } else {
+        toast({
+          title: "Eroare",
+          description: "Nu s-a putut salva modificarea.",
+          variant: "destructive",
+        });
       }
       throw error;
     }

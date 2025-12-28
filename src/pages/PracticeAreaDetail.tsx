@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -10,11 +10,13 @@ import {
   Briefcase,
   Shield,
   FileCheck,
+  LucideIcon, // Importăm tipul corect pentru iconițe
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+// --- TIPURI (DEFINITE CORECT) ---
 interface PracticeAreaSection {
-  icon: any;
+  icon: LucideIcon; // Folosim tipul specific, nu 'any'
   title: string;
   titleEn: string;
   content: string;
@@ -30,6 +32,7 @@ interface PracticeAreaData {
   sections: PracticeAreaSection[];
 }
 
+// --- DATE STATICE (În afara componentei pentru a nu fi recreate la fiecare render) ---
 const practiceAreas: Record<string, PracticeAreaData> = {
   "drept-civil": {
     id: "drept-civil",
@@ -251,44 +254,49 @@ const practiceAreas: Record<string, PracticeAreaData> = {
   },
 };
 
+// --- SLUG MAPPING (Static) ---
+const SLUGS: Record<string, string> = {
+  // English slugs
+  insolvency: "insolventa",
+  arbitration: "arbitraj-executare",
+  "civil-law": "drept-civil",
+  "intellectual-property": "proprietate-intelectuala",
+  "corporate-law": "drept-societar",
+  "debt-recovery": "restructurare-recuperare",
+  "banking-finance-law": "drept-financiar",
+  "enforcement-procedures": "proceduri-executare-silita",
+  "administrative-law": "drept-administrativ-fiscal",
+  "competition-law": "drept-concurenta-ajutor",
+  "labor-law": "drept-munca",
+  "consumer-protection": "protectia-consumatorului",
+  "environmental-law": "drept-mediu",
+  "human-rights": "drepturile-omului-cedo",
+  "criminal-law": "drept-penal",
+  "public-procurement": "achizitii-publice",
+  // Romanian slugs
+  "drept-civil": "drept-civil",
+  "drept-comercial": "drept-comercial",
+  litigii: "litigii",
+  "drept-penal": "drept-penal",
+  "drept-administrativ": "drept-administrativ",
+  "proprietate-intelectuala": "proprietate-intelectuala",
+};
+
 export default function PracticeAreaDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useLanguage();
 
+  // Reset scroll la intrarea pe pagină
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
 
-  const slugs: Record<string, string> = {
-    // English slugs
-    insolvency: "insolventa",
-    arbitration: "arbitraj-executare",
-    "civil-law": "drept-civil",
-    "intellectual-property": "proprietate-intelectuala",
-    "corporate-law": "drept-societar",
-    "debt-recovery": "restructurare-recuperare",
-    "banking-finance-law": "drept-financiar",
-    "enforcement-procedures": "proceduri-executare-silita",
-    "administrative-law": "drept-administrativ-fiscal",
-    "competition-law": "drept-concurenta-ajutor",
-    "labor-law": "drept-munca",
-    "consumer-protection": "protectia-consumatorului",
-    "environmental-law": "drept-mediu",
-    "human-rights": "drepturile-omului-cedo",
-    "criminal-law": "drept-penal",
-    "public-procurement": "achizitii-publice",
-    // Romanian slugs
-    "drept-civil": "drept-civil",
-    "drept-comercial": "drept-comercial",
-    litigii: "litigii",
-    "drept-penal": "drept-penal",
-    "drept-administrativ": "drept-administrativ",
-    "proprietate-intelectuala": "proprietate-intelectuala",
-  };
-
-  const key = id ? slugs[id] || id : null;
-  const practiceArea = key ? practiceAreas[key] : null;
+  // Optimizare: Calculăm aria curentă doar când se schimbă ID-ul
+  const practiceArea = useMemo(() => {
+    const key = id ? SLUGS[id] || id : null;
+    return key ? practiceAreas[key] : null;
+  }, [id]);
 
   if (!practiceArea) {
     return (
@@ -306,15 +314,15 @@ export default function PracticeAreaDetail() {
   }
 
   return (
-    <div className="flex flex-col min-h-[80vh] bg-white">
-      <div className="flex-grow pt-28 pb-16">
+    <div className="flex flex-col min-h-[80vh] bg-white animate-fade-in">
+      <article className="flex-grow pt-28 pb-16">
         <div className="container mx-auto px-6 max-w-5xl">
           {/* Header Titlu */}
-          <div className="mb-10 border-b border-gray-100 pb-5">
+          <header className="mb-10 border-b border-gray-100 pb-5">
             <h1 className="text-3xl md:text-4xl font-serif font-bold text-gray-900 leading-tight">
               {t(practiceArea.title, practiceArea.titleEn)}
             </h1>
-          </div>
+          </header>
 
           {/* Descriere Introductiva */}
           {practiceArea.description && (
@@ -328,7 +336,7 @@ export default function PracticeAreaDetail() {
           {/* Layout Masonry (tip coloane ziar) */}
           <div className="columns-1 md:columns-2 gap-x-12 lg:gap-x-16">
             {practiceArea.sections.map((section, idx) => (
-              <div key={idx} className="break-inside-avoid mb-8">
+              <section key={idx} className="break-inside-avoid mb-8">
                 <div className="flex gap-4">
                   {/* Iconita */}
                   <div className="flex-shrink-0 mt-1">
@@ -348,11 +356,11 @@ export default function PracticeAreaDetail() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </section>
             ))}
           </div>
         </div>
-      </div>
+      </article>
     </div>
   );
 }

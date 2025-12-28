@@ -20,7 +20,7 @@ import {
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import logoImage from "../assets/logo.png";
+import logoImage from "../assets/logo.webp";
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -30,7 +30,6 @@ export const Navbar = () => {
   const { language, setLanguage } = useLanguage();
   const { isAuthenticated, logout } = useAuth();
 
-  // Detectare scroll
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
@@ -39,7 +38,6 @@ export const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Blocare scroll body când meniul e deschis
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -52,6 +50,7 @@ export const Navbar = () => {
   }, [isOpen]);
 
   const handleLanguageSwitch = (lang: "ro" | "en") => {
+    // ... logic remains same ...
     const currentPath = location.pathname;
     const routesMap: Record<string, string> = {
       "/despre": "/about",
@@ -97,10 +96,7 @@ export const Navbar = () => {
   };
 
   const menuVariants = {
-    initial: {
-      height: 0,
-      opacity: 0,
-    },
+    initial: { height: 0, opacity: 0 },
     animate: {
       height: "auto",
       opacity: 1,
@@ -114,11 +110,7 @@ export const Navbar = () => {
     exit: {
       height: 0,
       opacity: 0,
-      transition: {
-        duration: 0.2,
-        ease: "easeIn",
-        when: "afterChildren",
-      },
+      transition: { duration: 0.2, ease: "easeIn", when: "afterChildren" },
     },
   };
 
@@ -128,9 +120,6 @@ export const Navbar = () => {
     exit: { opacity: 0, x: -10 },
   };
 
-  // --- FIX ---
-  // Folosim `!` (ex: hover:!bg-primary/90) pentru a suprascrie stilurile default ale componentei Button
-  // care probabil setează fundalul pe alb/gri la hover.
   const loginButtonClass =
     "bg-primary text-white hover:!bg-primary/80 hover:!text-white shadow-md transition-colors";
 
@@ -177,9 +166,12 @@ export const Navbar = () => {
               to={language === "ro" ? "/despre" : "/about"}
               className="flex items-center space-x-3 group"
             >
+              {/* OPTIMIZATION: Explicit size, NO lazy loading here (LCP) */}
               <img
                 src={logoImage}
                 alt="Logo"
+                width="48"
+                height="48"
                 className={`transition-all duration-300 object-contain ${
                   scrolled || isOpen ? "h-10" : "h-12"
                 }`}
@@ -191,7 +183,7 @@ export const Navbar = () => {
               </div>
             </Link>
 
-            {/* DESKTOP MENU (Hidden on Mobile) */}
+            {/* DESKTOP MENU */}
             <div className="hidden lg:flex items-center space-x-8">
               {navItems.map((item) => {
                 const isActive = location.pathname === item.path;
@@ -220,10 +212,12 @@ export const Navbar = () => {
 
             {/* ICONS & TOGGLE */}
             <div className="flex items-center space-x-2">
-              {/* Language */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-primary px-2 py-1 outline-none">
+                  <button
+                    aria-label="Select Language"
+                    className="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-primary px-2 py-1 outline-none"
+                  >
                     <Globe className="h-4 w-4" />
                     <span className="hidden sm:inline">
                       {language === "ro" ? "RO" : "EN"}
@@ -244,7 +238,7 @@ export const Navbar = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              {/* Desktop Auth Button */}
+              {/* ... Rest of Auth Logic remains same ... */}
               <div className="hidden sm:block">
                 {isAuthenticated ? (
                   <DropdownMenu>
@@ -284,10 +278,11 @@ export const Navbar = () => {
                 )}
               </div>
 
-              {/* MOBILE BURGER BUTTON */}
+              {/* MOBILE BURGER */}
               <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="lg:hidden p-2 text-gray-900 hover:text-primary transition-colors"
+                aria-label="Toggle menu" // OPTIMIZATION: Accessibility fix
               >
                 {isOpen ? (
                   <X className="h-6 w-6" />
@@ -299,7 +294,7 @@ export const Navbar = () => {
           </div>
         </div>
 
-        {/* 3. MOBILE MENU DROPDOWN */}
+        {/* MOBILE MENU - KEPT SAME LOGIC */}
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -327,8 +322,7 @@ export const Navbar = () => {
                     </Link>
                   </motion.div>
                 ))}
-
-                {/* Mobile Auth Actions */}
+                {/* Mobile Auth... */}
                 <motion.div
                   variants={itemVariants}
                   className="mt-4 pt-4 border-t border-gray-100"
@@ -359,7 +353,7 @@ export const Navbar = () => {
                         navigate("/login");
                         setIsOpen(false);
                       }}
-                      className={`w-full ${loginButtonClass}`} // Folosim clasa corectată cu !important
+                      className={`w-full ${loginButtonClass}`}
                     >
                       Login
                     </Button>
@@ -371,7 +365,6 @@ export const Navbar = () => {
         </AnimatePresence>
       </nav>
 
-      {/* Overlay */}
       <AnimatePresence>
         {isOpen && (
           <motion.div

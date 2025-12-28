@@ -22,9 +22,10 @@ import {
 import HeroSection from "@/components/HeroSection";
 import { motion } from "framer-motion";
 
-// officeImage nu mai este necesar pentru Hero, dar îl poți păstra dacă îl folosești altundeva
-// import officeImage from "@/assets/office-12.jpeg";
-
+// --- OPTIMIZARE LCP ---
+// 1. Asigură-te că ai descărcat imaginea, ai făcut-o WebP (1280px) și ai pus-o în assets
+import newsHeroBg from "@/assets/News.webp"; // <--- IMPORT NOU
+import newsHeroBgMobile from "@/assets/NewsMobil.webp"; // <--- IMPORTĂ IMAGINEA MICĂ
 interface Article {
   id: number;
   title: string;
@@ -53,42 +54,36 @@ export default function News() {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationInfo | null>(null);
+
   const itemsPerPage = 6;
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    fetchArticles(currentPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
-
-  // URL-ul API-ului
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
   const fetchArticles = async (page: number) => {
     setLoading(true);
     try {
-      const response = await fetch(
+      const res = await fetch(
         `${API_URL}/articles?page=${page}&limit=${itemsPerPage}`
       );
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
+      if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
+      const data = await res.json();
 
       if (data.status === "success") {
         const publishedArticles = data.data.filter(
           (a: Article) => a.status?.toLowerCase() === "published"
         );
-        console.log("API response:", data.data);
-
         setArticles(publishedArticles);
         setPagination(data.pagination);
       } else {
         setArticles([]);
         setPagination(null);
       }
-    } catch (error) {
-      console.error("Error fetching articles:", error);
+    } catch (err) {
+      console.error("Error fetching articles:", err);
       setArticles([]);
       setPagination(null);
     } finally {
@@ -96,29 +91,29 @@ export default function News() {
     }
   };
 
-  useEffect(() => {
-    fetchArticles(currentPage);
-  }, [currentPage]);
+  const handlePageChange = (page: number) => setCurrentPage(page);
 
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    return date.toLocaleDateString(language === "ro" ? "ro-RO" : "en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
   };
 
   const renderPageNumbers = () => {
     if (!pagination) return null;
-    const pages = [];
     const { total_pages, current_page } = pagination;
+    const pages: (number | "...")[] = [];
     const maxVisiblePages = 5;
 
     if (total_pages <= maxVisiblePages) {
-      for (let i = 1; i <= total_pages; i++) {
-        pages.push(i);
-      }
+      for (let i = 1; i <= total_pages; i++) pages.push(i);
     } else {
-      if (current_page <= 3) {
-        pages.push(1, 2, 3, 4, "...", total_pages);
-      } else if (current_page >= total_pages - 2) {
+      if (current_page <= 3) pages.push(1, 2, 3, 4, "...", total_pages);
+      else if (current_page >= total_pages - 2)
         pages.push(
           1,
           "...",
@@ -127,7 +122,7 @@ export default function News() {
           total_pages - 1,
           total_pages
         );
-      } else {
+      else
         pages.push(
           1,
           "...",
@@ -137,32 +132,14 @@ export default function News() {
           "...",
           total_pages
         );
-      }
     }
     return pages;
-  };
-
-  const formatDate = (dateString: string) => {
-    if (!dateString) return "";
-    const date = new Date(dateString);
-    return language === "ro"
-      ? date.toLocaleDateString("ro-RO", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
-      : date.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        });
   };
 
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
   };
-
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     visible: {
@@ -174,29 +151,23 @@ export default function News() {
 
   return (
     <div className="min-h-screen bg-white font-sans">
-      {/* 1. HERO SECTION */}
+      {/* HERO SECTION - OPTIMIZED */}
       <HeroSection
-        // Link direct către imaginea High-Res Wikimedia
-        backgroundImage="https://upload.wikimedia.org/wikipedia/commons/1/19/Flickr_-_USCapitol_-_Justice_and_History_Sculpture.jpg"
+        backgroundImage={newsHeroBg} // <--- FOLOSIM IMAGINEA LOCALĂ OPTIMIZATĂ
+        mobileBackgroundImage={newsHeroBgMobile} // <--- FOLOSIM IMAGINEA MICĂ PENTRU MOBILE
         category={language === "ro" ? "RESURSE JURIDICE" : "LEGAL RESOURCES"}
-        categoryEn="LEGAL RESOURCES"
         title={language === "ro" ? "Noutăți și Articole" : "News and Articles"}
-        titleEn="News and Articles"
         subtitle={
           language === "ro"
             ? "Analize detaliate, noutăți legislative și perspective juridice de actualitate."
             : "Detailed analyses, legislative news, and current legal perspectives."
         }
-        subtitleEn="Detailed analyses, legislative news, and current legal perspectives."
         language={language}
         align="center"
-        // Poziționare pentru a încadra sculptura
-        customStyle={{
-          backgroundPosition: "center -5%",
-        }}
+        customStyle={{ backgroundPosition: "center 20%" }} // Adjusted position
       />
 
-      {/* Copyright Strip (Public Domain) */}
+      {/* Copyright Note */}
       <div className="w-full bg-gray-50 text-[10px] text-gray-400 text-center py-1 border-b border-gray-100">
         Hero Image:{" "}
         <a
@@ -210,12 +181,12 @@ export default function News() {
         (Public Domain) via Wikimedia Commons
       </div>
 
-      {/* 2. ARTICLES GRID */}
+      {/* ARTICLES */}
       <section className="py-20 lg:py-24 bg-gray-50/50">
         <div className="container mx-auto px-4">
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
+              {[...Array(itemsPerPage)].map((_, i) => (
                 <div key={i} className="space-y-4">
                   <Skeleton className="w-full h-64 rounded-xl" />
                   <Skeleton className="h-6 w-1/3" />
@@ -249,12 +220,15 @@ export default function News() {
                     className="group block h-full"
                   >
                     <Card className="h-full flex flex-col border border-gray-200 shadow-sm hover:shadow-2xl transition-all duration-500 rounded-xl overflow-hidden bg-white group-hover:-translate-y-1">
-                      {/* Imagine */}
                       <div className="relative h-60 overflow-hidden">
                         {article.cover_image ? (
                           <img
                             src={article.cover_image}
                             alt={article.title}
+                            // OPTIMIZARE: Lazy loading pentru imaginile articolelor
+                            loading="lazy"
+                            width="400"
+                            height="240"
                             className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                           />
                         ) : (
@@ -263,20 +237,15 @@ export default function News() {
                           </div>
                         )}
                       </div>
-
                       <CardHeader className="pb-3 pt-6 px-6">
-                        {/* Tag-uri Roșii */}
                         <div className="mb-3">
-                          <Badge className="bg-red-50 text-red-700 hover:bg-red-100 border-red-100 px-3 py-1 rounded-md font-medium text-xs uppercase tracking-wide shadow-none transition-colors">
+                          <Badge className="bg-red-50 text-red-700 px-3 py-1 rounded-md font-medium text-xs uppercase tracking-wide">
                             {article.category}
                           </Badge>
                         </div>
-
-                        <CardTitle className="font-serif text-xl leading-snug text-gray-900 group-hover:text-primary transition-colors line-clamp-2">
+                        <CardTitle className="font-serif text-xl leading-snug text-gray-900 group-hover:text-primary line-clamp-2">
                           {article.title}
                         </CardTitle>
-
-                        {/* Metadata */}
                         <div className="flex items-center gap-4 text-xs text-gray-500 mt-3 font-medium">
                           <div className="flex items-center gap-1.5">
                             <Calendar className="h-3.5 w-3.5 text-primary" />
@@ -295,12 +264,10 @@ export default function News() {
                           </div>
                         </div>
                       </CardHeader>
-
                       <CardContent className="flex-1 flex flex-col justify-between px-6 pb-6 pt-0">
                         <p className="text-gray-600 text-sm leading-relaxed line-clamp-3 mb-6">
                           {article.excerpt}
                         </p>
-
                         <div className="w-full flex items-center text-primary font-bold text-sm mt-auto group/btn">
                           <span className="mr-2">
                             {language === "ro"
@@ -317,18 +284,17 @@ export default function News() {
             </motion.div>
           )}
 
-          {/* --- PAGINARE --- */}
-          {pagination && pagination.total_pages >= 1 && articles.length > 0 && (
-            <div className="mt-16 flex justify-center animate-fade-in w-full">
+          {/* PAGINATION */}
+          {pagination && articles.length > 0 && (
+            <div className="mt-16 flex justify-center">
               <Pagination>
                 <PaginationContent className="gap-2 sm:gap-3 items-center flex-wrap justify-center">
-                  {/* BUTON ANTERIOR */}
                   <PaginationItem>
                     <PaginationLink
                       onClick={() =>
                         pagination.has_prev && handlePageChange(currentPage - 1)
                       }
-                      className={`h-10 w-10 sm:w-auto sm:px-4 rounded-full flex items-center justify-center gap-2 border border-gray-200 bg-white transition-all ${
+                      className={`h-10 w-10 sm:w-auto sm:px-4 rounded-full flex items-center justify-center gap-2 border ${
                         !pagination.has_prev
                           ? "pointer-events-none opacity-50 text-gray-300"
                           : "cursor-pointer hover:bg-gray-50 hover:text-primary hover:border-primary/30 text-gray-600"
@@ -341,19 +307,18 @@ export default function News() {
                     </PaginationLink>
                   </PaginationItem>
 
-                  {/* NUMERE PAGINI */}
                   <div className="flex gap-1 sm:gap-2">
-                    {renderPageNumbers()?.map((page, index) => (
-                      <PaginationItem key={index}>
+                    {renderPageNumbers()?.map((page, i) => (
+                      <PaginationItem key={i}>
                         {page === "..." ? (
                           <PaginationEllipsis className="w-8 h-10 flex items-center justify-center" />
                         ) : (
                           <PaginationLink
                             onClick={() => handlePageChange(page as number)}
                             isActive={currentPage === page}
-                            className={`w-8 h-8 sm:w-10 sm:h-10 p-0 rounded-full flex items-center justify-center border transition-all font-medium text-xs sm:text-sm ${
+                            className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center border text-xs sm:text-sm font-medium rounded-full ${
                               currentPage === page
-                                ? "bg-primary text-white border-primary hover:bg-red-700 hover:text-white shadow-md scale-105"
+                                ? "bg-primary text-white border-primary shadow-md scale-105"
                                 : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-primary hover:border-primary/50"
                             }`}
                           >
@@ -364,13 +329,12 @@ export default function News() {
                     ))}
                   </div>
 
-                  {/* BUTON URMĂTOR */}
                   <PaginationItem>
                     <PaginationLink
                       onClick={() =>
                         pagination.has_next && handlePageChange(currentPage + 1)
                       }
-                      className={`h-10 w-10 sm:w-auto sm:px-4 rounded-full flex items-center justify-center gap-2 border border-gray-200 bg-white transition-all ${
+                      className={`h-10 w-10 sm:w-auto sm:px-4 rounded-full flex items-center justify-center gap-2 border ${
                         !pagination.has_next
                           ? "pointer-events-none opacity-50 text-gray-300"
                           : "cursor-pointer hover:bg-gray-50 hover:text-primary hover:border-primary/30 text-gray-600"

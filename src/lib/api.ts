@@ -1,151 +1,127 @@
-// API configuration and service functions
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-// Get JWT token from localStorage
-const getToken = (): string | null => {
-  return localStorage.getItem('jwt_token');
-};
+// -------------------------
+// Token management
+// -------------------------
+export const getToken = (): string | null => localStorage.getItem("jwt_token");
+export const saveToken = (token: string): void =>
+  localStorage.setItem("jwt_token", token);
+export const removeToken = (): void => localStorage.removeItem("jwt_token");
 
-// Save JWT token to localStorage
-const saveToken = (token: string): void => {
-  localStorage.setItem('jwt_token', token);
-};
+// -------------------------
+// LOGIN
+// -------------------------
+export const loginAPI = async (username: string, password: string) => {
+  const formData = new URLSearchParams({ username, password });
 
-// Remove JWT token from localStorage
-const removeToken = (): void => {
-  localStorage.removeItem('jwt_token');
-};
-
-// Login and get JWT token
-export const loginAPI = async (username: string, password: string): Promise<{ access_token: string; token_type: string }> => {
-  const formData = new URLSearchParams();
-  formData.append('username', username);
-  formData.append('password', password);
-
-  const response = await fetch(`${API_BASE_URL}/token`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
+  const res = await fetch(`${API_BASE_URL}/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: formData,
   });
 
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail || 'Login failed');
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.detail || "Login failed");
   }
 
-  const data = await response.json();
-  saveToken(data.access_token);
+  const data = await res.json();
+  saveToken(data.access_token); // Salvează token imediat
   return data;
 };
 
-// Get articles with pagination
-export const getArticlesAPI = async (page: number = 1, limit: number = 6, search?: string) => {
-  const params = new URLSearchParams({
-    page: page.toString(),
-    limit: limit.toString(),
-  });
-  if (search) params.append('search', search);
-
-  const response = await fetch(`${API_BASE_URL}/articles?${params}`);
-  if (!response.ok) throw new Error('Failed to fetch articles');
-  return await response.json();
+// -------------------------
+// ARTICLES API
+// -------------------------
+export const getArticlesAPI = async (page = 1, limit = 6) => {
+  const res = await fetch(
+    `${API_BASE_URL}/articles?page=${page}&limit=${limit}`
+  );
+  if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+  return res.json();
 };
 
-// Get single article
 export const getArticleAPI = async (id: number) => {
-  const response = await fetch(`${API_BASE_URL}/articles/${id}`);
-  if (!response.ok) throw new Error('Failed to fetch article');
-  return await response.json();
+  const res = await fetch(`${API_BASE_URL}/articles/${id}`);
+  if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+  return res.json();
 };
 
-// Create article
-export const createArticleAPI = async (articleData: {
-  title: string;
-  slug: string;
-  category: string;
-  tags: string[];
-  excerpt?: string;
-  coverImage?: string;
-  content: string;
-  status?: string;
-}): Promise<any> => {
+export const createArticleAPI = async (articleData: Record<string, any>) => {
   const token = getToken();
-  if (!token) throw new Error('No authentication token found');
-
-  const response = await fetch(`${API_BASE_URL}/articles`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(articleData),
-  });
-
-  if (!response.ok) {
-    if (response.status === 401) {
-      removeToken();
-      throw new Error('Authentication expired. Please login again.');
-    }
-    const error = await response.json();
-    throw new Error(error.detail || 'Failed to create article');
-  }
-
-  return await response.json();
-};
-
-// Update article
-export const updateArticleAPI = async (id: number, updates: Partial<any>) => {
-  const token = getToken();
-  if (!token) throw new Error('No authentication token found');
+  if (!token) throw new Error("Authentication required");
 
   const formData = new URLSearchParams();
-  if (updates.title) formData.append('title', updates.title);
-  if (updates.category) formData.append('category', updates.category);
-  if (updates.content) formData.append('content', updates.content);
+  Object.entries(articleData).forEach(([key, value]) => {
+    if (value !== undefined && value !== null)
+      formData.append(key, value as string);
+  });
 
-  const response = await fetch(`${API_BASE_URL}/articles/${id}`, {
-    method: 'PUT',
+  const res = await fetch(`${API_BASE_URL}/create-article/`, {
+    method: "POST",
     headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: `Bearer ${token}`,
     },
     body: formData,
   });
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      removeToken();
-      throw new Error('Authentication expired. Please login again.');
-    }
-    throw new Error('Failed to update article');
+  if (!res.ok) {
+    if (res.status === 401) removeToken();
+    const err = await res.json();
+    throw new Error(err.detail || "Failed to create article");
   }
 
-  return await response.json();
+  return res.json();
 };
 
-// Delete article
+export const updateArticleAPI = async (
+  id: number,
+  updateData: Record<string, any>
+) => {
+  const token = getToken();
+  if (!token) throw new Error("No authentication token found");
+
+  const formData = new URLSearchParams();
+  Object.entries(updateData).forEach(([key, value]) => {
+    if (value !== undefined && value !== null)
+      formData.append(key, value as string);
+  });
+
+  const res = await fetch(`${API_BASE_URL}/update-article/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!res.ok) {
+    if (res.status === 401) removeToken();
+    const err = await res.json();
+    throw new Error(err.detail || "Failed to update article");
+  }
+
+  return res.json();
+};
+
 export const deleteArticleAPI = async (id: number) => {
   const token = getToken();
-  if (!token) throw new Error('No authentication token found');
+  if (!token) throw new Error("No authentication token found");
 
-  const response = await fetch(`${API_BASE_URL}/articles/${id}`, {
-    method: 'DELETE',
+  const res = await fetch(`${API_BASE_URL}/delete-article/${id}`, {
+    method: "DELETE",
     headers: {
-      'Authorization': `Bearer ${token}`,
+      Authorization: `Bearer ${token}`,
     },
   });
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      removeToken();
-      throw new Error('Authentication expired. Please login again.');
-    }
-    throw new Error('Failed to delete article');
+  if (!res.ok) {
+    if (res.status === 401) removeToken();
+    const err = await res.json();
+    throw new Error(err.detail || "Failed to delete article");
   }
 
-  return await response.json();
+  return res.json();
 };
-
-export { getToken, saveToken, removeToken };

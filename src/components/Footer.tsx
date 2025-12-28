@@ -1,15 +1,8 @@
 import { Link } from "react-router-dom";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Facebook,
-  Linkedin,
-  Instagram,
-  ChevronRight,
-} from "lucide-react";
+import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import logoImage from "../assets/logo.png";
+// OPTIMIZATION: Use WebP format if available, otherwise ensure PNG is compressed
+import logoImage from "../assets/logo.webp";
 
 export const Footer = () => {
   const { t } = useLanguage();
@@ -17,22 +10,23 @@ export const Footer = () => {
 
   return (
     <footer className="relative bg-primary text-white font-sans overflow-hidden">
-      {/* 1. FUNDAL DECORATIV SUBTIL */}
-      {/* Un gradient fin pentru a da adâncime culorii roșii */}
+      {/* 1. DECORATIVE BACKGROUND */}
       <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-black/10 to-transparent pointer-events-none" />
       <div className="absolute -top-24 -right-24 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="container relative mx-auto px-4 py-4 lg:py-6 z-10">
-        {/* GRID CU 3 COLOANE - Balans perfect */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16 items-start">
-          {/* COLOANA 1: BRANDING */}
+          {/* COLUMN 1: BRANDING */}
           <div className="space-y-6 self-center">
             <Link to="/" className="inline-block group">
               <div className="flex items-center space-x-3">
-                {/* Logo complet alb */}
+                {/* OPTIMIZATION: Explicit width/height to prevent layout shift */}
                 <img
                   src={logoImage}
                   alt="Frunza & Asociatii"
+                  width="56"
+                  height="56"
+                  loading="lazy" // Lazy load footer logo
                   className="h-14 w-auto brightness-0 invert opacity-100 transition-opacity group-hover:opacity-80"
                 />
                 <div className="flex flex-col">
@@ -42,29 +36,9 @@ export const Footer = () => {
                 </div>
               </div>
             </Link>
-
-            {/* Social Icons - Stil minimalist */}
-            {/* <div className="flex gap-4 pt-2">
-              {[
-                { Icon: Linkedin, href: "#" },
-                { Icon: Facebook, href: "#" },
-                { Icon: Instagram, href: "#" },
-              ].map(({ Icon, href }, index) => (
-                <a
-                  key={index}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group/icon relative flex items-center justify-center w-10 h-10"
-                >
-                  <div className="absolute inset-0 bg-white rounded-full scale-0 group-hover/icon:scale-100 transition-transform duration-300" />
-                  <Icon className="relative z-10 h-5 w-5 text-white group-hover/icon:text-primary transition-colors duration-300" />
-                </a>
-              ))}
-            </div> */}
           </div>
 
-          {/* COLOANA 2: MENIU RAPID */}
+          {/* COLUMN 2: NAVIGATION */}
           <div className="md:pl-8 lg:pl-12">
             <h4 className="font-serif text-lg font-semibold mb-6 text-white inline-block border-b-2 border-white/20 pb-1">
               {t("Navigare", "Menu")}
@@ -94,7 +68,7 @@ export const Footer = () => {
             </ul>
           </div>
 
-          {/* COLOANA 3: CONTACT */}
+          {/* COLUMN 3: CONTACT */}
           <div>
             <h4 className="font-serif text-lg font-semibold mb-6 text-white inline-block border-b-2 border-white/20 pb-1">
               {t("Contact", "Contact Info")}
@@ -139,10 +113,8 @@ export const Footer = () => {
         </div>
       </div>
 
-      {/* SEPARATOR DISCRET */}
       <div className="border-t border-white/10 w-full" />
 
-      {/* COPYRIGHT CENTERED */}
       <div className="bg-black/10">
         <div className="container mx-auto px-4 py-6 text-center">
           <p className="text-xs text-white/60 font-medium tracking-wide">

@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
 
 // Import Imagine Banner
-import bannerImage from "@/assets/bannerImage2.png";
+import bannerImage from "@/assets/bannerImage2.webp";
 
 export default function DomeniiDePractica() {
   const { language } = useLanguage();

@@ -6,7 +6,7 @@
 
 ```bash
 # FastAPI Backend URL
-VITE_API_URL=http://localhost:8002
+VITE_API_URL=server-production-9c50.up.railway.app
 ```
 
 ### 2. Pornește server-ul FastAPI

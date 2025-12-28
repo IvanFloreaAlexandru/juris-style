@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,13 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import {
   Save,
@@ -27,11 +21,12 @@ import {
   X,
   ArrowLeft,
   Globe,
-  Settings,
+  Loader2,
 } from "lucide-react";
 import { RichTextEditor } from "./RichTextEditor";
 import { ArticlePreview } from "./ArticlePreview";
 
+// --- TIPURI ---
 export interface Article {
   title: string;
   slug: string;
@@ -49,7 +44,7 @@ interface ArticleFormProps {
   onSubmit: (article: Partial<Article>) => Promise<void>;
 }
 
-const categories = [
+const CATEGORIES = [
   "Noutăți Legislative",
   "Comentarii Juridice",
   "Jurisprudență",
@@ -63,9 +58,11 @@ export const ArticleForm: React.FC<ArticleFormProps> = ({
 }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // --- STATE ---
+  const [loading, setLoading] = useState(false);
+  // Folosim un singur obiect pentru state pentru a reduce re-render-urile multiple
   const [formData, setFormData] = useState({
     title: article?.title || "",
     slug: article?.slug || "",
@@ -77,22 +74,36 @@ export const ArticleForm: React.FC<ArticleFormProps> = ({
     status: article?.status || ("Draft" as const),
   });
 
-  // Generare automată URL (Slug) din titlu
+  const [showPreviewMobile, setShowPreviewMobile] = useState(false);
+
+  // --- EFECTE ---
+  // Auto-generate slug (doar la creare)
   useEffect(() => {
     if (!article && formData.title) {
       const slug = formData.title
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+        .replace(/[\u0300-\u036f]/g, "") // Elimină diacritice
+        .replace(/[^a-z0-9]+/g, "-") // Înlocuiește caractere non-alphanum cu -
+        .replace(/^-|-$/g, ""); // Trim dash
       setFormData((prev) => ({ ...prev, slug }));
     }
   }, [formData.title, article]);
 
+  // --- HANDLERS ---
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      // Validare simplă mărime (ex: max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "Fișier prea mare",
+          description: "Imaginea trebuie să aibă sub 5MB.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       const reader = new FileReader();
       reader.onloadend = () => {
         setFormData((prev) => ({
@@ -104,16 +115,11 @@ export const ArticleForm: React.FC<ArticleFormProps> = ({
     }
   };
 
-  const removeImage = () => {
-    setFormData((prev) => ({ ...prev, coverImage: "" }));
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
   const handleSubmit = async (status: "Draft" | "Published") => {
-    if (!formData.title || !formData.content) {
+    if (!formData.title.trim()) {
       toast({
-        title: "Lipsesc date",
-        description: "Titlul și conținutul sunt obligatorii.",
+        title: "Titlu lipsă",
+        description: "Te rugăm să adaugi un titlu articolului.",
         variant: "destructive",
       });
       return;
@@ -128,20 +134,22 @@ export const ArticleForm: React.FC<ArticleFormProps> = ({
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
-        author: "Admin",
+        author: "Admin", // Sau preluat din AuthContext
       });
 
       toast({
-        title: "Succes",
-        description:
-          status === "Published" ? "Publicat cu succes!" : "Salvat ca ciornă.",
-        className: "bg-green-50 border-green-200",
+        title: status === "Published" ? "Publicat!" : "Salvat!",
+        description: "Articolul a fost procesat cu succes.",
+        className: "bg-green-600 text-white border-none",
       });
+
+      // Navigare imediată pentru UX rapid
       navigate("/admin/articles");
-    } catch (error) {
+    } catch (error: any) {
+      console.error(error);
       toast({
         title: "Eroare",
-        description: "Nu s-a putut salva articolul.",
+        description: error.message || "Nu s-a putut salva articolul.",
         variant: "destructive",
       });
     } finally {
@@ -149,213 +157,271 @@ export const ArticleForm: React.FC<ArticleFormProps> = ({
     }
   };
 
+  // Memoize preview props pentru a evita re-randarea inutilă a preview-ului
+  const previewProps = useMemo(
+    () => ({
+      title: formData.title || "Titlu Articol",
+      content:
+        formData.content ||
+        "<p class='text-gray-400'>Conținutul va apărea aici...</p>",
+      excerpt: formData.excerpt,
+      category: formData.category,
+      tags: formData.tags,
+      coverImage: formData.coverImage,
+      author: "Admin",
+    }),
+    [formData]
+  );
+
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col overflow-hidden bg-gray-50/50">
-      {/* --- HEADER (Toolbar) --- */}
-      <div className="bg-white border-b px-6 py-3 flex items-center justify-between shrink-0 z-20 shadow-sm">
-        <div className="flex items-center gap-4">
+    <div className="flex flex-col h-[calc(100vh-60px)] md:h-screen bg-gray-50/50">
+      {/* --- HEADER TOOLBAR (FIXED TOP) --- */}
+      <header className="bg-white border-b px-4 py-3 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-sm">
+        <div className="flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate("/admin/articles")}
+            className="hover:bg-gray-100 rounded-full"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-500" />
+            <ArrowLeft className="h-5 w-5 text-gray-600" />
           </Button>
-          <span className="font-semibold text-lg text-gray-800">
-            {article ? "Editare Articol" : "Scrie Articol Nou"}
-          </span>
+          <div>
+            <h1 className="font-bold text-gray-900 leading-tight">
+              {article ? "Editare" : "Articol Nou"}
+            </h1>
+            <p className="text-xs text-gray-500 hidden sm:block">
+              {formData.slug ? `/noutati/${formData.slug}` : "Draft nesalvat"}
+            </p>
+          </div>
         </div>
-        <div className="flex gap-3">
+
+        <div className="flex items-center gap-2">
+          {/* Mobile Preview Toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden"
+            onClick={() => setShowPreviewMobile(!showPreviewMobile)}
+          >
+            <Eye
+              className={`h-5 w-5 ${
+                showPreviewMobile ? "text-primary" : "text-gray-500"
+              }`}
+            />
+          </Button>
+
           <Button
             variant="outline"
             onClick={() => handleSubmit("Draft")}
             disabled={loading}
+            className="hidden sm:flex"
           >
-            <Save className="mr-2 h-4 w-4" /> Salvează Ciornă
+            <Save className="mr-2 h-4 w-4" /> Ciornă
           </Button>
+
           <Button
             onClick={() => handleSubmit("Published")}
             disabled={loading}
-            className="bg-primary hover:bg-red-700 text-white"
+            className="bg-primary hover:bg-red-700 text-white min-w-[100px]"
           >
-            <Globe className="mr-2 h-4 w-4" /> Publică
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <>
+                <Globe className="mr-2 h-4 w-4" /> Publică
+              </>
+            )}
           </Button>
         </div>
-      </div>
+      </header>
 
-      {/* --- MAIN CONTENT (SPLIT SCREEN) --- */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* STÂNGA: EDITOR (Scrollable) */}
-        <div className="flex-1 overflow-y-auto p-6 lg:p-10 border-r bg-white max-w-[55%]">
-          <div className="max-w-3xl mx-auto space-y-8">
-            {/* 1. TITLU */}
-            <div>
-              <Input
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                placeholder="Titlul articolului..."
-                className="text-4xl font-serif font-bold border-none px-0 shadow-none focus-visible:ring-0 placeholder:text-gray-300 h-auto py-2 bg-transparent"
-              />
-              {/* URL (Slug) discret */}
-              <div className="flex items-center text-xs text-gray-400 mt-1 gap-2">
-                <span className="font-mono bg-gray-50 px-1 rounded">
-                  /noutati/{formData.slug}
-                </span>
+      {/* --- MAIN LAYOUT (GRID) --- */}
+      <main className="flex-1 overflow-hidden relative">
+        <div className="grid grid-cols-1 lg:grid-cols-2 h-full">
+          {/* --- LEFT: EDITOR FORM (SCROLLABLE) --- */}
+          <div
+            className={`
+            h-full overflow-y-auto p-4 sm:p-6 lg:p-8 bg-white 
+            ${showPreviewMobile ? "hidden lg:block" : "block"}
+          `}
+          >
+            <div className="max-w-2xl mx-auto space-y-8 pb-20">
+              {/* 1. Titlu Principal */}
+              <div className="space-y-2">
+                <Input
+                  value={formData.title}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, title: e.target.value }))
+                  }
+                  placeholder="Titlul articolului aici..."
+                  className="text-3xl sm:text-4xl font-serif font-bold border-none px-0 shadow-none focus-visible:ring-0 placeholder:text-gray-300 bg-transparent h-auto py-2 leading-tight"
+                />
+              </div>
+
+              {/* 2. Cover Image */}
+              <Card className="border-dashed border-2 shadow-none bg-gray-50/50">
+                <CardContent className="p-0">
+                  {formData.coverImage ? (
+                    <div className="relative group aspect-video w-full overflow-hidden rounded-lg">
+                      <img
+                        src={formData.coverImage}
+                        alt="Cover"
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => {
+                            setFormData((prev) => ({
+                              ...prev,
+                              coverImage: "",
+                            }));
+                            if (fileInputRef.current)
+                              fileInputRef.current.value = "";
+                          }}
+                        >
+                          <X className="mr-2 h-4 w-4" /> Șterge
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      onClick={() => fileInputRef.current?.click()}
+                      className="h-40 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors"
+                    >
+                      <div className="bg-white p-3 rounded-full shadow-sm mb-2">
+                        <ImageIcon className="h-6 w-6 text-gray-400" />
+                      </div>
+                      <p className="text-sm font-medium text-gray-600">
+                        Adaugă imagine de copertă
+                      </p>
+                      <p className="text-xs text-gray-400">
+                        Click pentru upload (max 5MB)
+                      </p>
+                    </div>
+                  )}
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    className="hidden"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                  />
+                </CardContent>
+              </Card>
+
+              {/* 3. Rich Text Editor */}
+              <div className="prose-container min-h-[300px]">
+                <Label className="mb-2 block text-gray-500 uppercase text-xs tracking-wider font-bold">
+                  Conținut
+                </Label>
+                <RichTextEditor
+                  content={formData.content}
+                  onChange={(content) =>
+                    setFormData((prev) => ({ ...prev, content }))
+                  }
+                />
+              </div>
+
+              {/* 4. Metadata Settings */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t">
+                <div className="space-y-2">
+                  <Label>Categorie</Label>
+                  <Select
+                    value={formData.category}
+                    onValueChange={(v) =>
+                      setFormData((prev) => ({ ...prev, category: v }))
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORIES.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>
+                    Tag-uri{" "}
+                    <span className="text-gray-400 font-normal">
+                      (separate prin virgulă)
+                    </span>
+                  </Label>
+                  <Input
+                    value={formData.tags}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, tags: e.target.value }))
+                    }
+                    placeholder="ex: civil, lege, 2024"
+                  />
+                </div>
+
+                <div className="col-span-1 sm:col-span-2 space-y-2">
+                  <Label>
+                    Rezumat (Excerpt){" "}
+                    <span className="text-gray-400 font-normal">
+                      - apare în listă
+                    </span>
+                  </Label>
+                  <Textarea
+                    value={formData.excerpt}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        excerpt: e.target.value,
+                      }))
+                    }
+                    placeholder="Scurtă descriere a articolului..."
+                    className="resize-none h-20"
+                  />
+                </div>
               </div>
             </div>
+          </div>
 
-            {/* 2. EDITOR DE TEXT */}
-            <div className="min-h-[400px]">
-              <RichTextEditor
-                content={formData.content}
-                onChange={(content) => setFormData({ ...formData, content })}
-              />
-            </div>
+          {/* --- RIGHT: LIVE PREVIEW (SCROLLABLE) --- */}
+          <div
+            className={`
+            h-full overflow-y-auto bg-gray-100/50 p-4 sm:p-8 border-l
+            ${
+              showPreviewMobile
+                ? "block fixed inset-0 z-20 bg-white pt-20"
+                : "hidden lg:block"
+            }
+          `}
+          >
+            <div className="max-w-2xl mx-auto h-full flex flex-col">
+              <div className="flex items-center justify-between mb-6 shrink-0">
+                <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                  <Eye className="h-4 w-4" /> Live Preview
+                </h3>
+                {showPreviewMobile && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowPreviewMobile(false)}
+                  >
+                    Închide Preview
+                  </Button>
+                )}
+              </div>
 
-            {/* 3. SETĂRI (Collapsible pentru a nu aglomera) */}
-            <div className="pt-8 border-t">
-              <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="settings" className="border-none">
-                  <AccordionTrigger className="text-lg font-semibold text-gray-800 hover:no-underline py-2">
-                    <div className="flex items-center gap-2">
-                      <Settings className="h-5 w-5 text-primary" />
-                      Setări Articol (Imagine, Categorie)
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pt-4 space-y-6">
-                    {/* IMAGINE */}
-                    <Card>
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-sm flex items-center gap-2">
-                          <ImageIcon className="h-4 w-4 text-primary" /> Imagine
-                          Copertă
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        {formData.coverImage ? (
-                          <div className="relative group rounded-md overflow-hidden border h-48 w-full">
-                            <img
-                              src={formData.coverImage}
-                              alt="Cover"
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                              <Button
-                                variant="destructive"
-                                size="sm"
-                                onClick={removeImage}
-                              >
-                                <X className="mr-2 h-4 w-4" /> Șterge
-                              </Button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div
-                            onClick={() => fileInputRef.current?.click()}
-                            className="border-2 border-dashed border-gray-200 rounded-lg h-32 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 hover:border-primary/50 transition-all"
-                          >
-                            <Upload className="h-8 w-8 text-gray-300 mb-2" />
-                            <span className="text-sm text-gray-500">
-                              Click pentru a încărca o imagine
-                            </span>
-                          </div>
-                        )}
-                        <input
-                          type="file"
-                          ref={fileInputRef}
-                          className="hidden"
-                          accept="image/*"
-                          onChange={handleImageUpload}
-                        />
-                      </CardContent>
-                    </Card>
-
-                    {/* METADATA */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Categorie</Label>
-                        <Select
-                          value={formData.category}
-                          onValueChange={(v) =>
-                            setFormData({ ...formData, category: v })
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {categories.map((c) => (
-                              <SelectItem key={c} value={c}>
-                                {c}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Rezumat scurt (Excerpt)</Label>
-                        <Textarea
-                          rows={1}
-                          className="resize-none"
-                          placeholder="Max 150 caractere..."
-                          value={formData.excerpt}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              excerpt: e.target.value,
-                            })
-                          }
-                        />
-                      </div>
-                      {/* Input pentru tag-uri adăugat aici */}
-                      <div className="col-span-2 space-y-2">
-                        <Label>Tag-uri (separate prin virgulă)</Label>
-                        <Input
-                          value={formData.tags}
-                          onChange={(e) =>
-                            setFormData({ ...formData, tags: e.target.value })
-                          }
-                          placeholder="ex: civil, penal, 2024"
-                        />
-                      </div>
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
+              {/* Preview Container - Scaled down slightly to fit nicely */}
+              <div className="bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden ring-1 ring-black/5 flex-1 min-h-[500px]">
+                <ArticlePreview {...previewProps} />
+              </div>
             </div>
           </div>
         </div>
-
-        {/* DREAPTA: LIVE PREVIEW (Sticky) */}
-        <div className="flex-1 overflow-y-auto bg-gray-100 p-6 lg:p-10 flex justify-center">
-          <div className="w-full max-w-2xl">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
-                <Eye className="h-4 w-4" /> Live Preview
-              </h3>
-              <span className="text-xs text-gray-400">
-                Actualizare în timp real
-              </span>
-            </div>
-
-            {/* Container Preview - Arată exact ca pe site */}
-            <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden min-h-[600px] pointer-events-none select-none ring-1 ring-black/5">
-              <ArticlePreview
-                title={formData.title || "Titlu Articol"}
-                content={formData.content || "<p>Începe să scrii...</p>"}
-                excerpt={formData.excerpt}
-                category={formData.category}
-                // MODIFICARE AICI: Trimitem string-ul direct, nu array
-                tags={formData.tags}
-                coverImage={formData.coverImage}
-                author="Admin"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      </main>
     </div>
   );
 };
